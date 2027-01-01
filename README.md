@@ -1,8 +1,8 @@
 # Kali Linux for Openstick (JZ02_V30 - MSM8916)
 
 Community Kali GNU/Linux Rolling image for the **JZ02_V30** MSM8916 4G USB
-stick (`xiaoxun,jz02-v30`). This repository provides the flashing guide and
-prebuilt fastboot images as GitHub Releases.
+stick (`xiaoxun,jz02-v30`). This repository provides the flashing/install guides
+and prebuilt fastboot images as GitHub Releases.
 
 > [!WARNING]
 > This firmware is only for **JZ02_V30** hardware. It is not an official Kali
@@ -13,8 +13,11 @@ prebuilt fastboot images as GitHub Releases.
 ## Quick links
 
 - [Releases](https://github.com/gafthd/OpenStick-Kali-Linux/releases) — prebuilt fastboot images, checksums and release notes
-- [Flashing guide](FLASHING.md) — backup, fastboot commands, first boot, Wi-Fi setup
+- [Install guide (prebuilt images)](INSTALL.md) — step-by-step install from GitHub release assets
+- [Flashing guide](FLASHING.md) — detailed backup, EDL/fastboot recovery and network reference
 - [Release notes](docs/RELEASE_NOTES.md) — versions, artifact hashes and known issues
+- [Build notes](docs/BUILD_NOTES.md) — lean rootfs changes, measurements and on-demand tools
+- [Helper script toolkit](stick102-tools/README.md) — optional Wi-Fi/USB/lab helper scripts for the stick
 
 ## What is included
 
@@ -30,7 +33,8 @@ prebuilt fastboot images as GitHub Releases.
 | Modem/LTE | **not included**: no ModemManager, no `ssreqd`, LTE off |
 | Web UI | not built (`NET_WEB=0`) |
 | Tools | None preinstalled — install on demand with `kali-tools <group>`; Kali zsh shell (`zsh-syntax-highlighting`, `zsh-autosuggestions`), `kali-defaults`, `fastfetch`, `gt` |
-| Rootfs | 3 GiB sparse image, 3.4 GiB ext4 partition, ~1.6 GiB free at first boot |
+| Rootfs | 3 GiB sparse image (~250 MiB sparse file), 3.4 GiB ext4 partition, ~2.9 GiB (3.1 GB) free after first-boot resize |
+| Toolkit | Optional helper scripts in [`stick102-tools/`](stick102-tools/README.md); not preinstalled in the image |
 | RAM | ~469 MiB visible; zram swap enabled |
 | Logs | systemd journal in RAM (volatile, to limit eMMC wear) |
 
@@ -63,16 +67,17 @@ partitions and no full-eMMC image.
 
    ```sh
    # Join an existing network
-   sudo net-ctl.sh set-sta "YourSSID" "YourPassword"
-   sudo net-ctl.sh wifi sta
+   net-ctl.sh set-sta "YourSSID" "YourPassword"
+   net-ctl.sh wifi sta
 
    # Or create a hotspot (password at least 8 characters)
-   sudo net-ctl.sh set-ap "OpenStick" "ChangeThisPassword"
-   sudo net-ctl.sh wifi ap
+   net-ctl.sh set-ap "OpenStick" "ChangeThisPassword"
+   net-ctl.sh wifi ap
    ```
 
    Other modes: `wifi ap+sta`, `wifi off`. Check state with
-   `sudo net-ctl.sh status`.
+   `net-ctl.sh status`. The script re-executes itself through `sudo`; if you
+   call it as root use `sudo /usr/local/bin/net-ctl.sh`.
 
 4. Optional: change the hostname with `sudo hostnamectl set-hostname my-stick`.
 
@@ -98,6 +103,17 @@ kali-tools <package>  # any Kali package, e.g. kali-tools wpscan
 `--no-install-recommends`, then cleans the apt cache. Packages are not
 pre-cached, so the stick needs network access while installing.
 
+## Helper script toolkit (optional)
+
+[`stick102-tools/`](stick102-tools/README.md) contains optional helper scripts
+for the stick: Wi-Fi survey/monitor mode, AP/captive-portal/evil-twin lab
+exercises, USB gadget switching (HID, mass storage, reverse tunnel), packet
+capture, fake-Internet isolation and blue-team status/honeypot helpers. They
+are not installed in the image; copy them to `/home/user/tools/` and run
+[`stick102-tools/install-toolkit.sh`](stick102-tools/install-toolkit.sh) if you
+want them. Use offensive/impersonation features only on devices and networks
+you own or are explicitly authorized to test.
+
 ## What users should know
 
 - **Hardware:** only JZ02_V30 (`xiaoxun,jz02-v30`). Check the board silkscreen;
@@ -114,15 +130,19 @@ pre-cached, so the stick needs network access while installing.
 - **No extra modules or libraries are needed on the stick:** kernel modules,
   Wi-Fi firmware and USB gadget support are already installed. No Kali tools
   are preinstalled: use `kali-tools <group>` (or plain `apt`) to add them;
-  see [Installing tools](#installing-tools-optional).
+  see [Installing tools](#installing-tools-optional). The optional helper
+  toolkit requires Python 3 and extra tools; install them with `kali-tools`
+  or `install-toolkit.sh` before using scripts that need them.
 - **Calibration matters:** the release intentionally does not include
   `persist`, `modem`, `modemst*`, `fsc`, `fsg` or `sec`. Back up your own
   partitions before flashing and restore them afterwards. Never use another
   device's calibration files.
 - **First boot takes longer:** the root filesystem auto-resizes to fill its
   partition and generates a new machine ID and SSH host keys.
-- **Flashing `rootfs` is slow:** writing the expanded sparse image takes about
-  12 minutes. Do not put a short timeout on `fastboot flash rootfs`.
+- **Flashing `rootfs` takes minutes:** the sparse image expands to 3 GiB on
+  the device (about 16 minutes in the tested lean flash; the write is limited
+  by eMMC speed, not the sparse file size). Do not put a short timeout on
+  `fastboot flash rootfs`.
 - **Power/heat/eMMC:** journald is volatile and background apt timers are
   disabled to reduce eMMC writes. The device has limited RAM; heavy tools may
   use zram swap.
@@ -139,10 +159,21 @@ release carries:
 `boot.bin`, `rootfs.bin`, `SHA256SUMS`.
 
 The release does **not** include `full_emmc.bin` or calibration backups. See
-[FLASHING.md](FLASHING.md) for what to download and verify.
+[INSTALL.md](INSTALL.md) for the quick install steps and
+[FLASHING.md](FLASHING.md) for the full backup/recovery reference.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `INSTALL.md` | Quick install guide using the prebuilt GitHub release images |
+| `FLASHING.md` | Full backup, flashing, recovery and networking reference |
+| `docs/RELEASE_NOTES.md` | Release highlights, hashes and test notes |
+| `docs/BUILD_NOTES.md` | Lean rootfs build notes and measurements |
+| `stick102-tools/` | Optional on-device helper script toolkit |
 
 ## License and third-party software
 
-The documentation is provided with the MIT-licensed OpenStick builder project (see `LICENSE`). The image contains
-GPL/LGPL and other third-party components — see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No warranty is provided.
+The documentation is provided with the MIT-licensed OpenStick builder project
+(see `LICENSE`). The image contains GPL/LGPL and other third-party components —
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No warranty is provided.

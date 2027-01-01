@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi Sign In</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef3f8;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5b677a;
+    --accent: #1668dc;
+    --accent-dark: #0f51b3;
+    --border: #d7dfeb;
+    --note-bg: #fff7e6;
+    --note-ink: #7a4b00;
+    --note-border: #f0d49a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #e8f0fa 0%, #f7f9fc 55%, #e9eef6 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 18px 50px rgba(23, 32, 51, 0.12);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .signal {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding: 10px 9px;
+    flex: 0 0 auto;
+  }
+  .signal span {
+    display: block;
+    width: 4px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .signal span:nth-child(1) { height: 6px; opacity: .75; }
+  .signal span:nth-child(2) { height: 11px; opacity: .88; }
+  .signal span:nth-child(3) { height: 16px; }
+  h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  p.lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  form { margin: 0; }
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #2c3750;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="email"] {
+    width: 100%;
+    padding: 12px 13px;
+    font-size: 16px;
+    color: var(--ink);
+    background: #fbfcfe;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(22, 104, 220, 0.16);
+    background: #fff;
+  }
+  button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 13px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover, button:active { background: var(--accent-dark); }
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--note-ink);
+    background: var(--note-bg);
+    border: 1px solid var(--note-border);
+    border-radius: 10px;
+  }
+  footer {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #8691a3;
+  }
+  @media (max-width: 420px) {
+    body { padding: 14px 12px; align-items: flex-start; }
+    .card { padding: 22px 18px 20px; border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <div class="signal" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <h1>Wi-Fi sign-in</h1>
+        <p class="subtitle">Network authentication</p>
+      </div>
+    </div>
+
+    <p class="lead">Sign in to continue using this Wi-Fi network.</p>
+
+    <form action="/login" method="post" autocomplete="off">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com">
+      </div>
+      <button type="submit">Connect</button>
+    </form>
+
+    <div class="note">
+      <strong>Note:</strong> This is a simulated Wi-Fi sign-in page for
+      authorized security simulations only. Do not enter real credentials
+      unless you own the test environment or have written authorization.
+    </div>
+    <footer>Network authentication &middot; simulation portal</footer>
+  </main>
+</body>
+</html>

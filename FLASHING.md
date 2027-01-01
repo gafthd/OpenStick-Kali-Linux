@@ -1,5 +1,9 @@
 # Flashing Kali Linux on a JZ02_V30
 
+For a concise start-to-finish walkthrough using the prebuilt GitHub release
+images, see [INSTALL.md](INSTALL.md). This page is the full reference with
+backup, EDL/fastboot recovery and post-install details.
+
 > [!WARNING]
 > **Read this whole page first.** This firmware targets only **JZ02_V30**
 > (`xiaoxun,jz02-v30`). Flashing the wrong board, writing `gpt_both0.bin` as a
@@ -155,9 +159,10 @@ Notes:
 - **`gpt_both0.bin` is a partition-table template**, not a disk image. Only
   `fastboot flash partition gpt_both0.bin` may write it (lk2nd patches it to
   the real eMMC size). Writing it raw leaves an unusable partition table.
-- **Do not interrupt `rootfs`.** The sparse image expands to about 3 GiB and
-  takes about 12 minutes in the tested build (all 7 sparse chunks must report
-  `OKAY`). Do not wrap it in a short `timeout`.
+- **Do not interrupt `rootfs`.** The sparse image expands to about 3 GiB on
+  the device and took about 16 minutes in the tested lean flash; `fastboot`
+  shows no progress while lk2nd writes to eMMC. Every chunk must report
+  `OKAY`. Do not wrap it in a short `timeout`.
 - If the USB/fastboot protocol gets stuck after killing a transfer, recover
   with the EDL zero-`boot` procedure above, then re-flash `boot` and `rootfs`.
 
@@ -212,18 +217,21 @@ image.
 
 ```sh
 # Join an existing network
-sudo net-ctl.sh set-sta "YourSSID" "YourPassword"
-sudo net-ctl.sh wifi sta
+net-ctl.sh set-sta "YourSSID" "YourPassword"
+net-ctl.sh wifi sta
 
 # Or use the stick as an access point (password >= 8 chars)
-sudo net-ctl.sh set-ap "OpenStick" "ChangeThisPassword"
-sudo net-ctl.sh wifi ap
+net-ctl.sh set-ap "OpenStick" "ChangeThisPassword"
+net-ctl.sh wifi ap
 
 # Combined / disable
-sudo net-ctl.sh wifi ap+sta
-sudo net-ctl.sh wifi off
-sudo net-ctl.sh status
+net-ctl.sh wifi ap+sta
+net-ctl.sh wifi off
+net-ctl.sh status
 ```
+
+`net-ctl.sh` re-executes itself through `sudo`; run it without `sudo`, or use
+`sudo /usr/local/bin/net-ctl.sh`.
 
 Wi-Fi settings are stored in `/etc/net-ctl.conf` and survive reboots. If you
 enable the AP, change the factory placeholder AP password first.
@@ -255,6 +263,6 @@ enable the AP, change the factory placeholder AP password first.
 | `fastboot flash rootfs` hangs | Do not kill and retry blindly: recover to a fresh fastboot via EDL zero-`boot`, then flash `boot` + `rootfs` |
 | SSH says host identification changed | `ssh-keygen -R 172.16.0.1` (new image = new host keys) |
 | SSH login fails | Use `user` / `1` over USB; root login is disabled; check the serial console |
-| No Wi-Fi after configuring | `sudo net-ctl.sh status`; check `iw dev wlan0 link`; try `sudo systemctl restart net-ctl` |
+| No Wi-Fi after configuring | `net-ctl.sh status`; check `iw dev wlan0 link`; try `sudo systemctl restart net-ctl` |
 | No internet | `ip route`; check default route via `wlan0`; `ping 1.1.1.1` |
 | Need original firmware | Restore your own EDL full backup; never download another stick's backup |
