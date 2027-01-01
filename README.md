@@ -1,4 +1,4 @@
-# Kali Linux for JZ02_V30 (MSM8916)
+# Kali Linux for Openstick (JZ02_V30 - MSM8916)
 
 Community Kali GNU/Linux Rolling image for the **JZ02_V30** MSM8916 4G USB
 stick (`xiaoxun,jz02-v30`). This repository provides the flashing guide and
