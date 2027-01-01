@@ -79,7 +79,13 @@ partitions and no full-eMMC image.
    `net-ctl.sh status`. The script re-executes itself through `sudo`; if you
    call it as root use `sudo /usr/local/bin/net-ctl.sh`.
 
-4. Optional: change the hostname with `sudo hostnamectl set-hostname my-stick`.
+4. Optional: change the hostname and keep it resolvable in `/etc/hosts`
+   (otherwise `sudo` warns `unable to resolve host <name>`):
+
+   ```sh
+   sudo hostnamectl set-hostname my-stick
+   echo '127.0.1.1 my-stick' | sudo tee -a /etc/hosts
+   ```
 
 If you reflash the same stick, its SSH host key changes; remove the old entry
 on your workstation with `ssh-keygen -R 172.16.0.1`.
